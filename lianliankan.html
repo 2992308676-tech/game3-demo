@@ -85,6 +85,19 @@ const EMOJIS = [
   "\u{1F98A}","\u{1F43C}","\u{1F428}","\u{1F984}","\u{1F419}","\u{1F98B}","\u{1F308}"
 ];
 
+// Pre-rendered emoji images (SVG-based for cross-platform mobile support)
+const emojiImages = {};
+function preRenderEmojis(size) {
+  const imgSize = Math.floor(size * 0.65);
+  EMOJIS.forEach((emoji, i) => {
+    const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" width="${imgSize}" height="${imgSize}"><text x="${imgSize*0.5}" y="${imgSize*0.52}" text-anchor="middle" dominant-baseline="middle" font-size="${Math.floor(imgSize*0.85)}px" font-family="sans-serif">${emoji}</text></svg>`;
+    const img = new Image();
+    img.src = "data:image/svg+xml," + encodeURIComponent(svgMarkup);
+    emojiImages[i] = img;
+  });
+}
+
+
 const LEVELS = [
   { types: 8,  perType: 12, time: 240 },
   { types: 12, perType: 8,  time: 210 },
@@ -616,6 +629,7 @@ function resizeCanvas() {
   cellSize = Math.max(28, Math.min(cellSize, 56));
   canvas.width = (COLS + 2) * cellSize;
   canvas.height = (ROWS + 2) * cellSize;
+  preRenderEmojis(cellSize);
 }
 
 function drawRoundRect(x, y, w, h, r) {
@@ -752,7 +766,13 @@ function drawTileCard(cx, cy, size, typeIdx, fontSize, r, c) {
   ctx.stroke();
 
   // Emoji
-  ctx.fillText(EMOJIS[typeIdx - 1] || "\u2753", cx, cy + 1);
+  const eImg = emojiImages[typeIdx - 1];
+  if (eImg && eImg.complete && eImg.naturalWidth > 0) {
+    const s = size * 0.32;
+    ctx.drawImage(eImg, cx - s, cy - s, s * 2, s * 2);
+  } else {
+    ctx.fillText(EMOJIS[typeIdx - 1] || "\u2753", cx, cy + 1);
+  }
 }
 
 function drawAnimatedPath(path, pathProgress, fadeProgress) {
