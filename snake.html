@@ -1,0 +1,79 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;display:flex;justify-content:center;align-items:center;height:100vh;font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden;user-select:none}
+.wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:480px;padding:0 8px}
+.panel{display:flex;gap:24px}
+.item{text-align:center}
+.label{color:#6666aa;font-size:11px;text-transform:uppercase;letter-spacing:2px}
+.val{color:#aaccff;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.hi .val{color:#ffcc66}
+canvas{border:2px solid #1a1a3a;border-radius:8px;background:#0d0d24;box-shadow:0 0 40px rgba(40,60,180,.15),inset 0 0 60px rgba(0,0,0,.3)}
+.hint{color:#3a3a6a;font-size:12px;letter-spacing:1px;display:flex;gap:20px}
+.mctrl{display:none;width:100%;max-width:480px}
+.mrow{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.mbtn{width:60px;height:60px;border:1px solid #2a2a4a;border-radius:12px;background:#111130;color:#8888cc;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mbtn:active{background:#1a1a40;border-color:#5555aa;color:#ccccff}
+.ol{position:fixed;inset:0;background:rgba(5,5,20,.85);display:flex;align-items:center;justify-content:center;z-index:10}
+.ol.hidden{display:none}
+.card{text-align:center;color:#aaccff}
+.card h2{font-size:36px;margin-bottom:8px;color:#eebb55}
+.card .sub{color:#6666aa;font-size:14px;margin-bottom:24px}
+.btn{padding:12px 32px;border:1px solid #3a3a6a;border-radius:8px;background:#12123a;color:#aaccff;font-size:16px;cursor:pointer;letter-spacing:2px;transition:background .15s,border-color .15s}
+.btn:hover{background:#1a1a4a;border-color:#6666aa}
+.btn:active{background:#22225a}
+@media(max-width:520px){.mctrl{display:block;padding:0 16px}.hint{display:none}.val{font-size:24px}canvas{max-width:calc(100vw - 24px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header"><div class="panel">
+<div class="item"><div class="label">Score</div><div class="val" id="s">0</div></div>
+<div class="item hi"><div class="label">Best</div><div class="val" id="hs">0</div></div>
+</div></div>
+<canvas id="c"></canvas>
+<div class="hint"><span>Arrows / WASD</span><span>Space Pause</span></div>
+<div class="mctrl" id="mc">
+<div class="mrow"><button class="mbtn" data-d="u">▲</button></div>
+<div class="mrow"><button class="mbtn" data-d="l">◀</button><button class="mbtn" data-d="d">▼</button><button class="mbtn" data-d="r">▶</button></div>
+</div>
+</div>
+<div class="ol" id="o"><div class="card">
+<h2 id="ot">Snake</h2><div class="sub" id="os">Press arrows or click to start</div>
+<button class="btn" id="sb">Start</button>
+</div></div>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d"),G=20,W=22,H=22;
+c.width=W*G;c.height=H*G;
+const se=document.getElementById("s"),he=document.getElementById("hs"),o=document.getElementById("o"),
+ot=document.getElementById("ot"),os_=document.getElementById("os"),sb=document.getElementById("sb"),
+mc=document.getElementById("mc");
+let sn=[],fd=null,d={x:1,y:0},nd={x:1,y:0},sc=0,hs=0,sp=120,gl=null,rn=false,pa=false,pt=[];
+try{hs=parseInt(localStorage.getItem("shs"))||0}catch(e){} he.textContent=hs;
+function init(){let cx=Math.floor(W/2),cy=Math.floor(H/2);sn=[{x:cx,y:cy},{x:cx-1,y:cy},{x:cx-2,y:cy}];d={x:1,y:0};nd={x:1,y:0};sc=0;sp=120;pt=[];se.textContent="0";pf();pa=false}
+function pf(){let oc=new Set(sn.map(s=>s.x+","+s.y)),fr=[];for(let i=0;i<W;i++)for(let j=0;j<H;j++)if(!oc.has(i+","+j))fr.push({x:i,y:j});fd=fr.length?fr[Math.floor(Math.random()*fr.length)]:null}
+function pp(x,y,cl){for(let i=0;i<8;i++){let a=Math.PI*2*i/8+Math.random()*.6,s=1.5+Math.random()*2.5;pt.push({x:x*G+G/2,y:y*G+G/2,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color:cl})}}
+function up(){pt=pt.filter(p=>p.life>0);for(let p of pt){p.x+=p.vx;p.y+=p.vy;p.life-=.04}}
+function dp(){for(let p of pt){x.globalAlpha=p.life;x.fillStyle=p.color;x.beginPath();x.arc(p.x,p.y,3,0,Math.PI*2);x.fill()}x.globalAlpha=1}
+function stp(){d={...nd};let h=sn[0],nh={x:h.x+d.x,y:h.y+d.y};if(nh.x<0||nh.x>=W||nh.y<0||nh.y>=H)return go();if(sn.some(s=>s.x===nh.x&&s.y===nh.y))return go();sn.unshift(nh);if(fd&&nh.x===fd.x&&nh.y===fd.y){sc+=10;se.textContent=sc;pp(fd.x,fd.y,"#ffcc66");pf();sp=Math.max(50,120-Math.floor(sc/30)*5);clearInterval(gl);gl=setInterval(tk,sp)}else{sn.pop()}}
+function dr(){x.clearRect(0,0,c.width,c.height);x.strokeStyle="rgba(30,30,60,.4)";x.lineWidth=.5;for(let i=0;i<=W;i++){x.beginPath();x.moveTo(i*G,0);x.lineTo(i*G,c.height);x.stroke()}for(let j=0;j<=H;j++){x.beginPath();x.moveTo(0,j*G);x.lineTo(c.width,j*G);x.stroke()}if(fd){let fx=fd.x*G+G/2,fy=fd.y*G+G/2,pu=1+.1*Math.sin(Date.now()/150);x.save();x.translate(fx,fy);x.scale(pu,pu);let g=x.createRadialGradient(0,0,2,0,0,10);g.addColorStop(0,"rgba(255,180,60,.7)");g.addColorStop(1,"rgba(255,120,30,0)");x.fillStyle=g;x.beginPath();x.arc(0,0,10,0,Math.PI*2);x.fill();x.fillStyle="#ff8822";x.shadowColor="#ff8822";x.shadowBlur=8;x.beginPath();x.arc(0,0,6,0,Math.PI*2);x.fill();x.fillStyle="#ffcc66";x.shadowBlur=0;x.beginPath();x.arc(-2,-2,2.5,0,Math.PI*2);x.fill();x.restore()}dp();for(let i=sn.length-1;i>=0;i--){let s=sn[i],sx=s.x*G,sy=s.y*G,t=i/Math.max(sn.length-1,1);if(i===0){x.fillStyle="#44cc66";x.shadowColor="#44cc66";x.shadowBlur=10;rr(sx+2,sy+2,G-4,G-4,5);x.shadowBlur=0;x.fillStyle="#fff";let e1,e2,e3,e4;if(d.x===1){e1=sx+12;e2=sy+6;e3=sx+12;e4=sy+14}else if(d.x===-1){e1=sx+8;e2=sy+6;e3=sx+8;e4=sy+14}else if(d.y===-1){e1=sx+6;e2=sy+8;e3=sx+14;e4=sy+8}else{e1=sx+6;e2=sy+12;e3=sx+14;e4=sy+12}x.beginPath();x.arc(e1,e2,3.5,0,Math.PI*2);x.fill();x.beginPath();x.arc(e3,e4,3.5,0,Math.PI*2);x.fill();x.fillStyle="#111";x.beginPath();x.arc(e1+(d.x||d.y)*1,e2+(d.y||-d.x)*1,1.8,0,Math.PI*2);x.fill();x.beginPath();x.arc(e3+(d.x||d.y)*1,e4+(d.y||-d.x)*1,1.8,0,Math.PI*2);x.fill()}else{let a=1-t*.5;x.fillStyle="rgba(44,180,100,"+a+")";x.shadowColor="rgba(44,180,100,"+(a*.4)+")";x.shadowBlur=4;rr(sx+3,sy+3,G-6,G-6,4);x.shadowBlur=0}}}
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w,b,a+w,b+r);x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath();x.fill()}
+function go(){rn=false;clearInterval(gl);if(sc>hs){hs=sc;he.textContent=hs;try{localStorage.setItem("shs",hs)}catch(e){}}ot.textContent=sc>0?"Game Over":"Snake";os_.textContent="Score: "+sc+(sc>0&&sc>=hs?" 🏆 New Best!":"");sb.textContent="Restart";o.classList.remove("hidden")}
+function tk(){if(!rn||pa)return;stp();up();dr()}
+function start(){init();o.classList.add("hidden");rn=true;if(gl)clearInterval(gl);gl=setInterval(tk,sp);dr();c.focus()}
+function tp(){if(!rn)return;pa=!pa;if(pa){ot.textContent="Paused";os_.textContent="Press Space to continue";sb.textContent="Resume";o.classList.remove("hidden")}else{o.classList.add("hidden");c.focus()}}
+function sd(dx,dy){if(!rn||pa)return;if(dx!==0&&nd.x===-dx)return;if(dy!==0&&nd.y===-dy)return;if(dx===0&&dy===0)return;nd={x:dx,y:dy}}
+document.addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(k===" "||k==="escape"){e.preventDefault();if(!rn&&k===" ")start();else if(rn)tp();return}if(["arrowup","w"].includes(k)){e.preventDefault();sd(0,-1)}if(["arrowdown","s"].includes(k)){e.preventDefault();sd(0,1)}if(["arrowleft","a"].includes(k)){e.preventDefault();sd(-1,0)}if(["arrowright","d"].includes(k)){e.preventDefault();sd(1,0)}});
+sb.addEventListener("click",()=>{if(pa)tp();else start()});
+document.querySelectorAll(".mbtn").forEach(b=>{b.addEventListener("pointerdown",e=>{e.preventDefault();let d=b.dataset.d;if(d==="u")sd(0,-1);if(d==="d")sd(0,1);if(d==="l")sd(-1,0);if(d==="r")sd(1,0)})});
+if("ontouchstart"in window||navigator.maxTouchPoints>0)mc.style.display="block";
+init();dr();
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game3 Demo</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#08081a;color:#c8c8e8;font-family:'Segoe UI',system-ui,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh}
+.wrap{text-align:center;padding:40px}
+h1{font-size:48px;color:#ffcc66;margin-bottom:8px}
+p{color:#6666aa;margin-bottom:40px}
+.games{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.game-card{display:block;width:220px;padding:32px 24px;border:1px solid #2a2a4a;border-radius:12px;background:#111130;color:#aaccff;text-decoration:none;transition:all .2s}
+.game-card:hover{background:#1a1a40;border-color:#5555aa;transform:translateY(-2px)}
+.game-card .icon{font-size:48px;margin-bottom:12px}
+.game-card h2{font-size:20px;color:#eebb55;margin-bottom:6px}
+.game-card .desc{font-size:13px;color:#6666aa}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Game3 Demo</h1>
+<p>Classic browser games built with HTML5 Canvas</p>
+<div class="games">
+<a class="game-card" href="lianliankan.html"><div class="icon">&#x1F9E9;</div><h2>Lianliankan</h2><div class="desc">Emoji link match puzzle &mdash; clear all pairs before time runs out</div></a>
+<a class="game-card" href="snake.html"><div class="icon">&#x1F40D;</div><h2>Snake</h2><div class="desc">Classic snake game &mdash; eat, grow, survive</div></a>
+</div>
+</div>
+</body>
+</html>
